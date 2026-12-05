@@ -1,3 +1,15 @@
-link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#7b5ce8">
-<link rel="apple-touch-icon" href="icon-192.png">
+"name": "dayo hussein",
+  "short_name": "Daheroz",
+  "description": "Plan Chemistry, Mathematics, Biology and Physics study every day.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf6ff",
+  "theme_color": "#7b5ce8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
