@@ -3,300 +3,354 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Weekly Study Planner</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#7b5ce8">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Study Planner">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<title>Study Planner</title>
 <style>
-:root{--bg:#fbf6ff;--ink:#24446d;--panel:#fff;--muted:#8a7bb5;--desk:#e9e0f7;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1730;--ink:#dce6ff;--panel:#262042;--muted:#a898d8;--desk:#120f22}}
-:root[data-theme="dark"]{--bg:#1b1730;--ink:#dce6ff;--panel:#262042;--muted:#a898d8;--desk:#120f22}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--desk);color:var(--ink);font-family:'Nunito',Arial,sans-serif;font-size:14px;overflow:hidden;
- padding-top:env(safe-area-inset-top,0px)}
-.app{height:100%;display:flex;flex-direction:column}
-.book{flex:1;min-height:0;perspective:1600px;padding:8px 8px 0;position:relative}
-.page{height:100%;overflow-y:auto;background:var(--bg);border-radius:6px 16px 16px 6px;position:relative;
- box-shadow:0 6px 24px #0003,inset 10px 0 14px -10px #0003;border-left:5px solid #cdbdf0;padding-bottom:20px;
- backface-visibility:hidden;-webkit-overflow-scrolling:touch}
-.page[hidden]{display:none}
-.bar{height:8px;background:linear-gradient(90deg,#ff7aa8 0 14%,#ffa04a 14% 28%,#ffd84a 28% 43%,#5fd67a 43% 57%,#3fb4f0 57% 71%,#7f8cff 71% 85%,#c47bf5 85%);position:sticky;top:0;z-index:2}
-.in{padding:12px 14px;max-width:760px;margin:auto}
-
-/* cover */
-.hero{text-align:center;padding:10px 0 4px}
-.hand{font-family:'Caveat',cursive;color:#2a3f9a}
-.hero .hand{font-size:26px;line-height:1.05}
-.dark-hand{color:#a9b8ff}
-.hero h1{margin:10px 0 4px;font-size:clamp(15px,4.4vw,24px);font-weight:700;line-height:1.35}
-.hero h1 i{font-style:normal;color:var(--muted);margin:0 .3em}
-.hero p{margin:0;font-family:'Caveat',cursive;font-size:24px}
-.note{background:#fff0b3;color:#2a3f9a;padding:10px 14px;border-radius:6px;transform:rotate(2deg);box-shadow:0 2px 6px #0002;text-align:center;font-family:'Caveat',cursive;font-size:21px;line-height:1.1;margin:14px auto 4px;width:max-content;max-width:90%}
-.meta{border:2px solid #b57de7;border-radius:14px;padding:12px 14px;background:linear-gradient(90deg,#fde8f3,#e3ecff,#dcf7ee);display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end;margin:14px 0;color:#24446d}
-.meta b{font-weight:800}
-.c1{color:#7a4fd0}.c2{color:#2f7de1}.c3{color:#e8336d}.c4{color:#12906a}.c5{color:#f08a1c}
-input[type=text],input[type=number],input[type=date]{color:#1b3a6b;-webkit-text-fill-color:#1b3a6b;caret-color:#1b3a6b;font:700 16px 'Nunito',Arial,sans-serif;border:0;border-bottom:1.5px solid var(--c,#7a4fd0);background:transparent;border-radius:0;min-width:0;width:100%;padding:4px 2px;outline:none}
-input:focus-visible,button:focus-visible,.tick:focus-visible,.star:focus-visible{outline:3px solid #7f8cff;outline-offset:2px}
-input[readonly]{opacity:.85}
-.box{border:2.5px solid;border-radius:16px;padding:12px 14px;margin:14px 0}
-.box h3{margin:0 0 8px;font-size:17px}
-.g1{border-color:#b57de7;background:linear-gradient(#f6e7f6,#efe4fb);color:#6d3fc4}
-.g2{border-color:#3fa8e8;background:linear-gradient(#d9f3f8,#cfe9fb);color:#1b6fb5}
-.g3{border-color:#f5a623;background:linear-gradient(#ffe7c9,#ffe0e6);color:#c4560a}
-.g4{border-color:#f5a623;background:linear-gradient(90deg,#fff3c4,#ffe4ea);color:#c4560a}
-.g5{border-color:#3fc0b0;background:linear-gradient(135deg,#c9f1e4,#bcd7f8);color:#12806a;text-align:center;font-size:22px;font-weight:800;font-style:italic}
-.goal-row{display:flex;align-items:center;gap:8px;margin:9px 0}
-.tick{width:26px;height:26px;border:2.5px solid;border-radius:6px;flex:none;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;color:inherit;font:800 16px sans-serif}
-.tick[aria-checked=true]{background:currentColor}
-.tick[aria-checked=true]:after{content:"✓";color:#fff}
-.toc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 0}
-.toc button{border:2px solid var(--c);background:var(--bg2);color:#2c3e6b;border-radius:12px;padding:10px;font:800 15px 'Nunito',Arial,sans-serif;cursor:pointer;text-align:left;display:flex;justify-content:space-between;gap:6px}
-.toc small{font-weight:700;opacity:.7}
-.tools{display:flex;gap:8px;margin-top:14px}
-.tools button{flex:1;border:2px solid #b57de7;background:var(--panel);color:var(--ink);border-radius:12px;padding:10px;font:800 14px 'Nunito',Arial,sans-serif;cursor:pointer}
-
-/* day page */
-.dayhead{background:var(--d);border-bottom:2px solid var(--c);padding:14px;text-align:center;color:#2c3e6b}
-.dayhead h2{margin:0;font-size:26px;font-weight:800}
-.dayhead small{display:block;font-weight:700;margin-top:2px}
-.prog{height:8px;border-radius:99px;background:#fff9;margin:10px auto 0;max-width:300px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
-.dbody{background:var(--bg2);padding:12px 14px 18px;border-bottom:2px solid var(--c)}
-.r{background:var(--panel);border:2px solid var(--c);border-radius:14px;padding:10px 12px;margin:0 auto 10px;max-width:760px;display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center}
-.r.done{opacity:.72}
-.pill{border-radius:8px;padding:7px 10px;font-weight:800;border:1px solid #0001;background:var(--p);color:var(--t);display:flex;align-items:center;gap:8px}
-.pill:before{content:"";width:13px;height:13px;border-radius:50%;background:var(--o)}
-.star{border:0;background:none;font-size:22px;color:#f2b800;cursor:pointer;padding:0 4px;line-height:1}
-.ck{grid-column:2;grid-row:1;width:30px;height:30px;border:2.5px solid var(--c);border-radius:7px;background:#fff;appearance:none;-webkit-appearance:none;cursor:pointer;margin:auto}
-.ck:checked{background:var(--c)}
-.ck:checked:after{content:"✓";color:#fff;display:block;text-align:center;font:800 20px/25px sans-serif}
-.row2{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-weight:700}
-.row2 input{width:70px;text-align:center;--c:var(--c)}
-.row2 .sp{flex:1}
-.r .tp,.r .nt{grid-column:1/-1}
-.lab{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:-4px;grid-column:1/-1}
-.chem{--p:#ffc6df;--t:#b3124a;--o:#e8336d}.math{--p:#b7ddff;--t:#1b4f9c;--o:#2f7de1}.bio{--p:#b9efb0;--t:#1d7a2e;--o:#2fb344}.phys{--p:#ffd09a;--t:#b35a00;--o:#f08a1c}.rev{--p:#ffeb92;--t:#8a6500;--o:#f2c200}.weak{--p:#ffd0b8;--t:#b34a1d;--o:#f26a3d}.rest{--p:#d8caff;--t:#5a3fb5;--o:#8b5ce8}
-.restmsg{text-align:center;color:var(--muted);font-family:'Caveat',cursive;font-size:24px;padding:4px 0}
-
-/* summary */
-table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px}
-th{text-align:left;font-weight:800}
-td.s{border-radius:6px;padding:6px 8px;font-weight:800;background:var(--p);color:var(--t);border:1px solid #0001}
-td.b{background:#fff;border:1px solid #f0b0c8;border-radius:6px;height:30px;text-align:center;color:#1b3a6b;font-weight:800}
-td.sr{white-space:nowrap;letter-spacing:1px;color:#f2c200;cursor:pointer;font-size:16px}
-.win{color:#128a4a}.win input{display:block;width:100%;border-bottom-color:#3fb870;margin-bottom:8px}
-input.rmi{color:#4a4a6a;-webkit-text-fill-color:#4a4a6a;--c:#f5a623;font-size:16px}
-ul.rm{margin:0;padding-left:18px;color:#4a4a6a;line-height:1.6;font-size:14px}
-
-/* nav */
-.nav{display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(90deg,#7b5ce8,#3b8ee8 55%,#18bdb0)}
-.nav button{border:0;border-radius:12px;background:#fff;color:#5a3fb5;font:800 15px 'Nunito',Arial,sans-serif;padding:11px 14px;cursor:pointer;min-width:84px}
-.nav button:disabled{opacity:.4;cursor:default}
-.dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.dots button{min-width:0;width:12px;height:12px;padding:0;border-radius:50%;background:#fff6}
-.dots button.on{background:#fff;transform:scale(1.35)}
-.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#24446d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:11}
-.toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
-
-.gearrow{display:flex;justify-content:flex-end}
-.gear{width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:#15151d;color:#fff;font-size:22px;cursor:pointer;line-height:1}
-.page.cover{background:#0b0b10;color:#fff;border-left-color:#fff}
-.cover .hero .hand{color:#fff}.cover .hero p{color:#ececf5}.cover .hero h1 i{color:#8a8a99}
-.cover .meta{background:#15151d;border-color:#fff;color:#fff}
-.cover .c1{color:#c2a8ff}.cover .c2{color:#7dbcff}.cover .c3{color:#ff8ab3}.cover .c4{color:#55e5b5}.cover .c5{color:#ffbb5c}
-.cover input[type=text],.cover input[type=number],.cover input[type=date]{color:#fff;-webkit-text-fill-color:#fff;caret-color:#fff}
-.cover input[type=date]{color-scheme:dark}
-.cover .goal-row input{--c:#fff}
-.cover .box.g1{background:#15151d;border-color:#fff;color:#fff}.cover .box h3{color:#fff}
-.cover .toc button{background:#15151d;color:#fff}
-.tools button.savebtn{border:0;background:#ffd84a;color:#4a3300;padding:14px;font-size:17px}
-.sbtn{display:block;width:100%;margin:8px 0;border:2px solid currentColor;background:var(--panel);color:#24446d;border-radius:12px;padding:12px;font:800 15px 'Nunito',Arial,sans-serif;cursor:pointer}
-.stxt{margin:0 0 8px;color:#24446d;line-height:1.5}.stxt.small{font-size:12px;opacity:.8}
+:root{
+  --bg:#0b0b12;--card:#16161f;--card2:#1d1d29;--line:#2a2a3a;--text:#f2f2f7;--muted:#8e8ea8;
+  --chem:#ff4d8d;--math:#4da6ff;--bio:#4ade80;--phys:#ff9f43;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(900px 500px at 50% -10%,#1c1830 0%,var(--bg) 60%) fixed,var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;
+}
+.app{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 24px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 4px}
+.title{font-size:24px;font-weight:800;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.iconbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.iconbtn.on{border-color:var(--text)}
+.panel{display:none;margin:8px 18px 0;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;flex-direction:column;gap:10px}
+.panel.open{display:flex}
+.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:4px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:700;cursor:pointer;font-size:13px}
+.btn.danger{color:#ff6b6b}
+.rem{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:8px;font-size:13px}
+.savedmsg{font-size:12px;color:var(--muted);text-align:center;min-height:16px}
+.tag{display:inline-flex;align-items:center;gap:6px;color:var(--c);font-weight:700;font-size:13px;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);align-self:flex-start}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.row{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.label{font-size:13px;color:var(--muted);font-weight:600}
+input,textarea,select{background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--text);font:inherit;padding:6px 2px;width:100%;outline:none;min-width:0;transition:border-color .2s}
+select option{background:var(--card)}
+input:focus,textarea:focus{border-bottom-color:var(--text)}
+input:disabled,textarea:disabled{opacity:.5}
+input[type=number]{-moz-appearance:textfield}
+textarea{resize:vertical}
+.muted{color:var(--muted);font-size:12px}
+.weekly-row{display:flex;flex-direction:column;gap:4px}
+.exam-item{display:flex;flex-direction:column;gap:4px}
+.check{width:26px;height:26px;border-radius:8px;border:2px solid var(--c);background:transparent;cursor:pointer;color:#0b0b12;font-weight:800;font-size:12px;flex-shrink:0;transition:.2s;align-self:flex-start}
+.check.done{background:var(--c)}
+.star{background:none;border:none;color:#555;cursor:pointer;font-size:20px;line-height:1;align-self:flex-start}
+.star.on{color:#ffd166}
+.dayblock{margin:14px 0 0}
+.dhead{padding:0 20px}
+.dhead h2{font-size:20px;font-weight:800}
+.dhead p{margin-top:1px}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:8px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--text);border-radius:6px;transition:width .3s}
+.subj{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 18px 0;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.subj::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#0b0b12;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media print{
+  .panel,.iconbtn,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.subj,.dayblock{box-shadow:none;background:#fff;color:#000;border-color:#999}
+  input,textarea{color:#000;border-color:#999}
+  .check{color:#000}
+  .muted,.label,.sub,.footer,.card h3{color:#444}
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="book" id="book"></div>
-  <nav class="nav" aria-label="Pages">
-    <button id="prev" aria-label="Previous page">‹ Back</button>
-    <div class="dots" id="dots"></div>
-    <button id="next" aria-label="Next page">Next ›</button>
-  </nav>
+  <div class="top">
+    <div>
+      <div class="title">Study Planner</div>
+      <div class="sub">Small steps daily… big results later!</div>
+    </div>
+    <button class="iconbtn" id="gear" title="Settings" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="panel" id="panel">
+    <h3>Save & backup</h3>
+    <div class="btns">
+      <button class="btn" id="saveNow">Save now</button>
+      <button class="btn" id="exportBtn">Export backup</button>
+      <button class="btn" id="importBtn">Import backup</button>
+      <button class="btn" id="printBtn">Screenshot / PDF</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <div class="savedmsg" id="savedMsg"></div>
+
+    <h3>Week</h3>
+    <button class="btn danger" id="newWeek">Start new week (clears this week)</button>
+
+    <h3>Daily reminders</h3>
+    <button class="btn" id="notifyBtn">Turn on notifications</button>
+    <div id="reminders"></div>
+    <div class="muted">Reminders work while this page is open in your browser. For guaranteed alarms, also set one in your phone's clock app.</div>
+
+    <h3>Lock</h3>
+    <button class="btn" id="lock">Lock editing</button>
+  </div>
+
+  <div id="content"></div>
+  <div class="footer">Week of <span id="weekLabel"></span></div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-const S={chem:'Chemistry',math:'Mathematics',bio:'Biology',phys:'Physics',rev:'Review / Past Qs',lr:'Light Review',weak:'Weak Topics',rest:'Rest Day'};
-const SUB4=[['chem','Chemistry'],['math','Mathematics'],['bio','Biology'],['phys','Physics']];
-const D=[
- ['Monday','#8b5ce8','#d8caff','#f2edff',[['chem',1],['math',1]]],
- ['Tuesday','#3b8ee8','#b7ddff','#eaf5ff',[['bio',1],['phys',1]]],
- ['Wednesday','#2fb344','#b9efb0','#edfaec',[['chem',1],['bio',1]]],
- ['Thursday','#f5a623','#ffe28a','#fff6dc',[['math',1],['phys',1]]],
- ['Friday','#ee5fa0','#ffc6df','#ffeaf3',[['chem',1],['phys',1]]],
- ['Saturday','#18bdb0','#a6f0e8','#e5faf8',[['lr',1],['weak',1]]],
- ['Sunday','#8b5ce8','#d8caff','#f2edff',[['math',1],['bio',1]]]
-];
-const cls=k=>k==='lr'?'rev':k;
-const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
-const goals=SUB4.map(([k,n],i)=>`<div class="goal-row" style="color:${['#e8336d','#2f7de1','#2fb344','#f08a1c'][i]}"><button class="tick" role="checkbox" aria-checked="false" aria-label="${n} goal done"></button>${n}:<input type="text" aria-label="${n} goal"></div>`).join('');
+const SUBJECTS = {
+  chem:{name:'Chemistry',c:'var(--chem)',icon:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'},
+  math:{name:'Mathematics',c:'var(--math)',icon:'<path d="M18 5H6l6 7-6 7h12"/>'},
+  bio:{name:'Biology',c:'var(--bio)',icon:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>'},
+  phys:{name:'Physics',c:'var(--phys)',icon:'<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>'}
+};
+const KEYS = Object.keys(SUBJECTS);
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const PAIRS = [['chem','math'],['bio','phys'],['chem','bio'],['math','phys'],['chem','phys'],['math','bio'],['chem','math','bio','phys']];
+const STORE = 'studyPlanner';
 
-/* ---- build pages ---- */
-let pages=[];
-pages.push(`<div class="bar"></div><div class="in"><div class="gearrow"><button class="gear" data-go="9" aria-label="Settings">⚙</button></div>
- <header class="hero"><div class="hand">Small steps daily… Big results later!</div>
- <h1><span style="color:#ff7aa8">CHEMISTRY</span><i>•</i><span style="color:#6db3ff">MATHEMATICS</span><i>•</i><span style="color:#5fd67a">BIOLOGY</span><i>•</i><span style="color:#ffa04a">PHYSICS</span></h1>
- <p>Plan ✓ &nbsp;Study ✓ &nbsp;Improve ✓ &nbsp;Succeed ✓</p>
- <div class="note">👑<br>Discipline today, freedom tomorrow.</div></header>
- <section class="meta">
-  <b class="c1">Start Date:</b><input type="date" id="sd" style="--c:#7a4fd0">
-  <b class="c2">Week:</b><input type="text" style="--c:#2f7de1">
-  <b class="c3">Exam Date:</b><input type="date" id="ed" style="--c:#e8336d">
-  <b class="c4">Days Left:</b><input type="text" id="dl" readonly aria-label="days left until exam" placeholder="Pick the exam date" style="--c:#12906a">
-  <b class="c5">Goal:</b><input type="text" style="--c:#f08a1c">
- </section>
- <section class="box g1"><h3>Weekly Goals</h3>${goals}</section>
- <div class="toc" id="toc"></div>
- <div class="tools"><button id="saveBtn" class="savebtn">💾 Save</button></div>
-</div>`);
+function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function mondayOf(str){
+  const d = str ? new Date(str+'T00:00') : new Date(new Date().toDateString());
+  d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return toISO(d);
+}
+function addDays(str, n){ const d = new Date(str+'T00:00'); d.setDate(d.getDate()+n); return toISO(d); }
+function fmt(str){ return new Date(str+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function blankDay(keys){ const o={}; keys.forEach(k=>o[k]={done:false,star:false,min:'',topic:''}); return o; }
+function freshState(){
+  return {
+    lock:false,
+    start:mondayOf(''), exam:'', goal:'',
+    weekly:{chem:'',math:'',bio:'',phys:''},
+    weeklyDone:{},
+    examNotes:{chem:'',math:'',bio:'',phys:''},
+    days:PAIRS.map(blankDay),
+    reminders:{},
+    fired:{}
+  };
+}
+let S;
+try{
+  const saved = localStorage.getItem(STORE);
+  S = saved ? Object.assign(freshState(), JSON.parse(saved)) : freshState();
+}catch(e){ S = freshState(); }
+S.start = mondayOf(S.start);
 
-D.forEach(([n,c,d,b,rows],di)=>{
-  let h=`<div class="bar" style="background:${c}"></div><div style="--c:${c};--d:${d};--bg2:${b}"><div class="dayhead"><h2>${n}</h2><small>${n==='Saturday'?'Rest day – keep it light':'Day '+(di+1)+' of 7'}</small><div class="prog"><i id="pg${di}"></i></div></div><div class="dbody">`;
-  rows.forEach(([k,s])=>{
-    const rest=k==='rest';
-    h+=`<div class="r" data-day="${di}" data-sub="${k}"><div class="pill ${cls(k)}">${S[k]}</div><input type="checkbox" class="ck" aria-label="${S[k]} done">`+
-    (rest?`<div class="restmsg" style="grid-column:1/-1">No study – recharge!</div><input type="number" class="mn" hidden>`:
-    `<div class="row2">${s?'<button class="star" aria-label="Hardest subject marker" aria-pressed="false">☆</button>':''}<span class="sp"></span><input class="mn" type="number" inputmode="numeric" min="0" aria-label="minutes"> min</div>
-     <div class="row2">Page <input class="pf" type="number" inputmode="numeric" min="0" aria-label="from page"> → <input class="pt" type="number" inputmode="numeric" min="0" aria-label="to page"></div>
-     <input class="tp" type="text" placeholder="Unit / topic" aria-label="unit or topic">
-     <input class="nt" type="text" placeholder="Notes" aria-label="notes">`)+`</div>`;
-  });
-  h+=`</div></div>`;
-  pages.push(h);
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); return true; }catch(e){ return false; } }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dis = () => S.lock ? 'disabled' : '';
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function tag(k){
+  return `<span class="tag" style="--c:${SUBJECTS[k].c}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SUBJECTS[k].icon}</svg>${SUBJECTS[k].name}</span>`;
+}
+function daysLeft(){
+  if(!S.exam) return 'Pick a date';
+  const diff = Math.ceil((new Date(S.exam+'T00:00') - new Date(new Date().toDateString())) / 86400000);
+  return diff >= 0 ? diff + ' days' : 'Finished';
+}
+
+function settingsCards(){
+  return `
+  <div class="card">
+    <div class="row"><span class="label">Week starts (Monday)</span><input type="date" data-h="start" value="${S.start}" ${dis()}></div>
+    <div class="row"><span class="label">Exam date</span><input type="date" data-h="exam" value="${S.exam}" ${dis()}></div>
+    <div class="row"><span class="label">Days left</span><b>${daysLeft()}</b></div>
+    <div class="row"><span class="label">Goal</span><input data-h="goal" value="${esc(S.goal)}" ${dis()}></div>
+  </div>
+  <div class="card">
+    <h3>Weekly goals</h3>
+    ${KEYS.map(k=>`
+      <div class="weekly-row">
+        <button class="check ${S.weeklyDone[k]?'done':''}" style="--c:${SUBJECTS[k].c}" data-weekly="${k}" ${dis()}>${S.weeklyDone[k]?'✓':''}</button>
+        ${tag(k)}
+        <input data-weekly-txt="${k}" placeholder="Goal for this week" value="${esc(S.weekly[k])}" ${dis()}>
+      </div>`).join('')}
+  </div>
+  <div class="card">
+    <h3>Exam notes</h3>
+    ${KEYS.map(k=>`
+      <div class="exam-item">
+        ${tag(k)}
+        <textarea rows="2" data-exam="${k}" placeholder="Key topics..." ${dis()}>${esc(S.examNotes[k])}</textarea>
+      </div>`).join('')}
+  </div>`;
+}
+
+function dayBlock(i){
+  const d = S.days[i], ks = Object.keys(d);
+  const n = ks.filter(k=>d[k].done).length;
+  const pct = ks.length ? (n/ks.length)*100 : 0;
+  return `
+  <section class="dayblock" id="day-${i}">
+    <div class="dhead">
+      <h2>${DAYS[i]}</h2>
+      <p class="muted">${fmt(addDays(S.start,i))} · Day ${i+1} of 7 · ${n}/${ks.length} done</p>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>
+    ${ks.map(k=>{
+      const e = d[k];
+      return `
+      <div class="subj" style="--c:${SUBJECTS[k].c}">
+        <button class="check ${e.done?'done':''}" data-done="${k}" data-di="${i}" ${dis()}>${e.done?'✓':''}</button>
+        ${tag(k)}
+        <button class="star ${e.star?'on':''}" data-star="${k}" data-di="${i}" ${dis()}>★</button>
+        <div class="row">
+          <span class="label">Minutes</span>
+          <input type="number" data-d="${k}" data-di="${i}" data-f="min" value="${esc(e.min)}" placeholder="0" ${dis()}>
+        </div>
+        <div class="row">
+          <span class="label">Unit / topic</span>
+          <input data-d="${k}" data-di="${i}" data-f="topic" placeholder="Unit / topic" value="${esc(e.topic)}" ${dis()}>
+        </div>
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
+function reminderRows(){
+  return DAYS.map((name,i)=>`
+    <div class="rem">
+      <span>${name}</span>
+      <input type="time" data-rem="${i}" value="${S.reminders[i]||''}">
+    </div>`).join('');
+}
+
+function render(){
+  $('#lock').textContent = S.lock ? 'Unlock editing' : 'Lock editing';
+  $('#lock').classList.toggle('on', S.lock);
+  $('#weekLabel').textContent = fmt(S.start);
+  $('#reminders').innerHTML = reminderRows();
+  $('#content').innerHTML = settingsCards() + S.days.map((_,i)=>dayBlock(i)).join('');
+  save();
+}
+
+// Settings panel toggle (hidden until tapped)
+$('#gear').onclick = ()=>{
+  const open = $('#panel').classList.toggle('open');
+  $('#gear').classList.toggle('on', open);
+};
+
+$('#saveNow').onclick = ()=>{
+  const ok = save();
+  $('#savedMsg').textContent = ok ? 'Saved on this device ✓ ' + new Date().toLocaleTimeString() : 'Could not save (storage blocked)';
+  toast(ok ? 'Saved' : 'Save failed');
+};
+
+$('#exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'study-planner-backup-'+toISO(new Date())+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Backup downloaded');
+};
+$('#importBtn').onclick = ()=> $('#importFile').click();
+$('#importFile').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      S = Object.assign(freshState(), data);
+      S.start = mondayOf(S.start);
+      render(); toast('Backup restored');
+    }catch(err){ toast('Invalid backup file'); }
+  };
+  r.readAsText(f);
+};
+
+$('#printBtn').onclick = ()=> window.print();
+
+$('#newWeek').onclick = ()=>{
+  if(!confirm('Start a new week? Daily progress, minutes, topics and weekly goals will be cleared. Exam date and exam notes are kept.')) return;
+  S.start = mondayOf('');
+  S.weekly = {chem:'',math:'',bio:'',phys:''};
+  S.weeklyDone = {};
+  S.days = PAIRS.map(blankDay);
+  S.fired = {};
+  render(); toast('New week started');
+};
+
+$('#notifyBtn').onclick = async ()=>{
+  if(!('Notification' in window)){ toast('Notifications not supported here'); return; }
+  const p = await Notification.requestPermission();
+  toast(p==='granted' ? 'Notifications on' : 'Notifications blocked');
+};
+
+$('#reminders').addEventListener('change', e=>{
+  const i = e.target.dataset.rem;
+  if(i===undefined) return;
+  if(e.target.value) S.reminders[i] = e.target.value; else delete S.reminders[i];
+  render();
 });
 
-pages.push(`<div class="bar"></div><div class="in">
- <section class="box g2"><h3>Study Time Overview</h3><table id="ov"><tr><th>Subject</th><th>Time</th><th>Pages</th><th>Rating</th></tr>
- ${SUB4.map(([k,n])=>`<tr class="${k}"><td class="s">${n}</td><td class="b" data-t="${k}">0 min</td><td class="b" data-p="${k}">0</td><td class="b sr" data-r="${k}" aria-label="${n} rating">${'<span>☆</span>'.repeat(5)}</td></tr>`).join('')}</table></section>
- <section class="box g3"><h3>Biggest Win &amp; Fix Next Week</h3>
-  <div class="win">★ Biggest win this week:<input type="text" aria-label="biggest win"><input type="text" aria-label="biggest win, line 2"></div>
-  <div class="win" style="color:#12806a">→ Fix next week:<input type="text" aria-label="fix next week"></div></section>
- <section class="box g4"><h3>Quick Reminders</h3><p style="margin:0 0 6px;font-size:12px;opacity:.8">Tap a line to write your own.</p><div class="goal-row" style="color:#c4560a"><span aria-hidden="true">•</span><input type="text" class="rmi" value="Start with your hardest subject (marked with a star) while energy is high." aria-label="reminder 1"></div><div class="goal-row" style="color:#c4560a"><span aria-hidden="true">•</span><input type="text" class="rmi" value="Take short breaks (5–15 min)." aria-label="reminder 2"></div><div class="goal-row" style="color:#c4560a"><span aria-hidden="true">•</span><input type="text" class="rmi" value="Don’t skip difficult topics." aria-label="reminder 3"></div><div class="goal-row" style="color:#c4560a"><span aria-hidden="true">•</span><input type="text" class="rmi" value="Revisit yesterday’s notes before starting something new." aria-label="reminder 4"></div><div class="goal-row" style="color:#c4560a"><span aria-hidden="true">•</span><input type="text" class="rmi" value="Stay hydrated, sleep well, and keep Saturday for rest." aria-label="reminder 5"></div><div class="goal-row" style="color:#c4560a"><span aria-hidden="true">•</span><input type="text" class="rmi" value="You can do it!" aria-label="reminder 6"></div></section>
- <section class="box g5"><div>Progress<br>not perfection.</div><div style="color:#f5a623;font-size:16px;margin-top:8px">✦</div></section>
-</div>`);
-
-pages.push(`<div class="bar"></div><div class="in"><h2 style="margin:8px 0 2px">Settings</h2>
- <section class="box g2"><h3>Account (optional)</h3>
-  <p id="acctTxt" class="stxt"></p>
-  <div id="gbtn"></div>
-  <button class="sbtn" id="gFallback">Continue with Google</button>
-  <button class="sbtn" id="signOut" hidden>Sign out</button>
-  <p class="stxt small">Signing in is optional. The planner works fully without it, and your data stays on this device.</p></section>
- <section class="box g1"><h3>Appearance</h3><button class="sbtn" id="themeBtn">🌓 Light / Dark</button></section>
- <section class="box g3"><h3>Data</h3><p class="stxt">Start a new week. This clears the days, summary and win/fix notes. Your weekly goals text and reminders stay.</p><button class="sbtn" id="clearBtn">🗑 New week</button></section>
-</div>`);
-
-const names=['Cover',...D.map(d=>d[0]),'Summary','Settings'];
-const book=$('#book');
-pages.forEach((h,i)=>{const p=document.createElement('section');p.className='page'+(i===0?' cover':'');p.hidden=i!==0;p.setAttribute('aria-label',names[i]);p.innerHTML=h;book.appendChild(p);});
-const P=$$('.page');
-$('#toc').innerHTML=D.map(([n,c,d,b],i)=>`<button style="--c:${c};--bg2:${b}" data-go="${i+1}">${n}<small id="tc${i}"></small></button>`).join('')+`<button style="--c:#3fa8e8;--bg2:#e6f4ff" data-go="8">Summary<small>Totals</small></button>`;
-$('#dots').innerHTML=names.map((n,i)=>`<button data-go="${i}" aria-label="${n}"></button>`).join('');
-
-/* ---- page flip ---- */
-let cur=0,busy=false;
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function go(i){
-  i=Math.max(0,Math.min(P.length-1,i));
-  if(i===cur||busy)return;
-  const fwd=i>cur,from=P[cur],to=P[i];
-  const done=()=>{from.hidden=true;to.hidden=false;to.scrollTop=0;cur=i;mark();busy=false;
-    if(!reduce)to.animate([{transform:`rotateY(${fwd?90:-90}deg)`,transformOrigin:fwd?'right center':'left center'},{transform:'rotateY(0)',transformOrigin:fwd?'right center':'left center'}],{duration:240,easing:'ease-out'});};
-  if(reduce){done();return;}
-  busy=true;
-  from.style.transformOrigin=fwd?'left center':'right center';
-  from.animate([{transform:'rotateY(0)',filter:'brightness(1)'},{transform:`rotateY(${fwd?-90:90}deg)`,filter:'brightness(.7)'}],{duration:260,easing:'ease-in'}).finished.then(done,done);
+// Daily reminder check
+function checkReminders(){
+  const now = new Date();
+  const hhmm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const todayISO = toISO(now);
+  const idx = (now.getDay()+6)%7;
+  const dayDate = addDays(S.start, idx);
+  if(dayDate !== todayISO) return;
+  if(!S.reminders[idx] || S.reminders[idx] !== hhmm) return;
+  const key = todayISO+'-'+idx;
+  if(S.fired[key]) return;
+  S.fired[key] = true; save();
+  const msg = `${DAYS[idx]}: time to study!`;
+  if('Notification' in window && Notification.permission==='granted'){
+    new Notification('Study Planner', {body: msg});
+  }
+  toast(msg);
 }
-function mark(){
-  $$('.dots button').forEach((b,j)=>b.classList.toggle('on',j===cur));
-  $('#prev').disabled=cur===0;$('#next').disabled=cur===P.length-1;
-}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go);});
-$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
-let sx=0,sy=0;
-book.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
-book.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(cur+(dx<0?1:-1));},{passive:true});
-mark();
-const today=(new Date().getDay()+6)%7;
+setInterval(checkReminders, 30000);
 
-/* ---- interactions ---- */
-$$('.star').forEach(s=>s.onclick=()=>{const on=s.textContent==='☆';s.textContent=on?'★':'☆';s.setAttribute('aria-pressed',on);});
-$$('.tick').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'));
-$$('td.sr').forEach(td=>td.onclick=e=>{const i=[...td.children].indexOf(e.target);if(i<0)return;const v=+td.dataset.v===i+1?0:i+1;setRate(td,v);});
-function setRate(td,v){td.dataset.v=v;[...td.children].forEach((s,j)=>s.textContent=j<v?'★':'☆');}
+$('#lock').onclick = ()=>{ S.lock=!S.lock; render(); };
 
-/* ---- auto totals ---- */
-function recalc(){
-  const t={},p={};
-  $$('.r').forEach(r=>{const k=cls(r.dataset.sub);const m=+r.querySelector('.mn').value||0,f=r.querySelector('.pf'),to=r.querySelector('.pt');
-    t[k]=(t[k]||0)+m;if(f&&f.value!==''&&to.value!==''&&+to.value>=+f.value)p[k]=(p[k]||0)+(+to.value-+f.value+1);
-    r.classList.toggle('done',r.querySelector('.ck').checked);});
-  SUB4.forEach(([k])=>{$(`[data-t=${k}]`).textContent=(t[k]||0)+' min';$(`[data-p=${k}]`).textContent=p[k]||0;});
-  D.forEach((d,i)=>{const rs=$$(`.r[data-day="${i}"]`),n=rs.filter(r=>r.querySelector('.ck').checked).length;
-    $('#pg'+i).style.width=(n/rs.length*100)+'%';$('#tc'+i).textContent=n+'/'+rs.length;});
-  const ed=$('#ed').value;$('#dl').value=ed?Math.max(0,Math.ceil((new Date(ed+'T00:00')-new Date().setHours(0,0,0,0))/864e5)):'';
-}
+$('#content').addEventListener('click', e=>{
+  const t = e.target.closest('button');
+  if(!t || S.lock) return;
+  if(t.dataset.done){ const x=S.days[+t.dataset.di][t.dataset.done]; x.done=!x.done; }
+  else if(t.dataset.star){ const x=S.days[+t.dataset.di][t.dataset.star]; x.star=!x.star; }
+  else if(t.dataset.weekly){ S.weeklyDone[t.dataset.weekly]=!S.weeklyDone[t.dataset.weekly]; }
+  else return;
+  render();
+});
 
-/* ---- save / load ---- */
-const KEY='studyPlanner_v4';
-const ins=()=>$$('input');
-function collect(){return{v:ins().map(i=>i.type==='checkbox'?i.checked:i.value),st:$$('.star').map(s=>s.textContent),gi:$$('.tick').map(b=>b.getAttribute('aria-checked')==='true'),rt:$$('td.sr').map(t=>+t.dataset.v||0),th:document.documentElement.dataset.theme||''};}
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800);}
-function save(msg){try{localStorage.setItem(KEY,JSON.stringify(collect()));if(msg)toast('Saved ✓');}catch(e){if(msg)toast('Could not save');}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return;
-  ins().forEach((i,n)=>{const x=d.v[n];if(x===undefined)return;if(i.type==='checkbox')i.checked=!!x;else if(!i.readOnly)i.value=x;});
-  $$('.star').forEach((s,n)=>{if(d.st[n]){s.textContent=d.st[n];s.setAttribute('aria-pressed',d.st[n]==='★');}});
-  $$('.tick').forEach((b,n)=>b.setAttribute('aria-checked',!!d.gi[n]));
-  $$('td.sr').forEach((t,n)=>setRate(t,d.rt[n]||0));
-  if(d.th)document.documentElement.dataset.theme=d.th;
-}catch(e){}}
-load();recalc();
-const auto=()=>{recalc();save(false);};
-['input','change','click','focusout'].forEach(ev=>document.addEventListener(ev,auto));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save(false);});
-addEventListener('pagehide',()=>save(false));
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-$('#saveBtn').onclick=()=>save(true);
-$('#themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';save(false);};
-$('#clearBtn').onclick=()=>{if(confirm('Start a new week? This clears the days and summary but keeps your weekly goals text.')){
-  $$('.r input:not([type=checkbox]),.win input,.meta input:not(#dl)').forEach(i=>i.value='');
-  $$('.ck').forEach(c=>c.checked=false);$$('.star').forEach(s=>{s.textContent='☆';s.setAttribute('aria-pressed','false');});
-  $$('.tick').forEach(b=>b.setAttribute('aria-checked','false'));$$('td.sr').forEach(t=>setRate(t,0));recalc();save(true);}};
+$('#content').addEventListener('input', e=>{
+  const t = e.target;
+  if(t.dataset.d){ S.days[+t.dataset.di][t.dataset.d][t.dataset.f] = t.value; }
+  else if(t.dataset.weeklyTxt){ S.weekly[t.dataset.weeklyTxt] = t.value; }
+  else if(t.dataset.exam){ S.examNotes[t.dataset.exam] = t.value; }
+  else if(t.dataset.h && t.type!=='date'){ S[t.dataset.h] = t.value; }
+  save();
+});
+$('#content').addEventListener('change', e=>{
+  const t = e.target;
+  if(t.dataset.h && t.type==='date'){
+    S[t.dataset.h] = t.dataset.h==='start' ? mondayOf(t.value) : t.value;
+    render();
+  }
+});
 
-
-/* ---- optional Google account ---- */
-const GOOGLE_CLIENT_ID=''; // paste your Google OAuth Client ID here to turn on Google sign-in
-const jwt=t=>JSON.parse(decodeURIComponent(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-function showAcct(msg){let u=null;try{u=JSON.parse(localStorage.getItem('sp_user'));}catch(e){}
-  $('#acctTxt').textContent=msg||(u?'Signed in as '+u.name+' ('+u.email+')':'You are using the planner without an account.');
-  $('#signOut').hidden=!u;$('#gFallback').hidden=!!u||!!GOOGLE_CLIENT_ID;$('#gbtn').hidden=!!u;}
-function onCred(r){try{const p=jwt(r.credential);localStorage.setItem('sp_user',JSON.stringify({name:p.name,email:p.email}));showAcct();toast('Signed in ✓');}catch(e){toast('Sign-in failed');}}
-$('#gFallback').onclick=()=>showAcct('Google sign-in needs a Client ID. Paste it into GOOGLE_CLIENT_ID near the bottom of index.html.');
-$('#signOut').onclick=()=>{try{localStorage.removeItem('sp_user');}catch(e){}try{google.accounts.id.disableAutoSelect();}catch(e){}showAcct();toast('Signed out');};
-if(GOOGLE_CLIENT_ID){const g=document.createElement('script');g.src='https://accounts.google.com/gsi/client';g.async=true;g.onload=()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onCred});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',text:'continue_with'});};document.head.appendChild(g);}
-showAcct();
-
-/* open on today's page the first time each day */
-if(localStorage.getItem('sp_day')!==String(new Date().toDateString())){try{localStorage.setItem('sp_day',new Date().toDateString());}catch(e){}
-  P[0].hidden=true;cur=today+1;P[cur].hidden=false;mark();}
-
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+render();
 </script>
 </body>
 </html>
