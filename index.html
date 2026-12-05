@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7b5ce8">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Study Planner</title>
 <style>
 :root{
@@ -349,6 +352,11 @@ $('#content').addEventListener('change', e=>{
     render();
   }
 });
+
+// Register the service worker so the app can be installed
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 
 render();
 </script>
