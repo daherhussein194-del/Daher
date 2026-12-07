@@ -57,6 +57,7 @@ textarea{resize:vertical}
 .bar i{display:block;height:100%;background:var(--text);border-radius:6px;transition:width .3s}
 .subj{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 18px 0;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px}
 .subj::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.g9{border-style:dashed}
 .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#0b0b12;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
@@ -117,6 +118,12 @@ const SUBJECTS = {
   bio:{name:'Biology',c:'var(--bio)',icon:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>'},
   phys:{name:'Physics',c:'var(--phys)',icon:'<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>'}
 };
+// Grade 9 timetable: Monday to Sunday
+const G9_PLAN = ['phys','chem','bio','math','phys','chem','review'];
+const G9_INFO = {
+  phys:SUBJECTS.phys, chem:SUBJECTS.chem, bio:SUBJECTS.bio, math:SUBJECTS.math,
+  review:{name:'Review / catch-up', c:'var(--muted)', icon:'<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>'}
+};
 const KEYS = Object.keys(SUBJECTS);
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const PAIRS = [['chem','math'],['bio','phys'],['chem','bio'],['math','phys'],['chem','phys'],['math','bio'],['chem','math','bio','phys']];
@@ -130,7 +137,12 @@ function mondayOf(str){
 }
 function addDays(str, n){ const d = new Date(str+'T00:00'); d.setDate(d.getDate()+n); return toISO(d); }
 function fmt(str){ return new Date(str+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
-function blankDay(keys){ const o={}; keys.forEach(k=>o[k]={done:false,star:false,min:'',topic:''}); return o; }
+function blankSession(){ return {done:false,star:false,min:'',topic:''}; }
+function blankDay(keys){
+  const o = {g9: blankSession()};
+  keys.forEach(k=>o[k]=blankSession());
+  return o;
+}
 function freshState(){
   return {
     lock:false,
@@ -149,19 +161,29 @@ try{
   S = saved ? Object.assign(freshState(), JSON.parse(saved)) : freshState();
 }catch(e){ S = freshState(); }
 S.start = mondayOf(S.start);
+// Make sure older saved data also gets the Grade 9 sessions
+S.days = PAIRS.map((p,i)=>Object.assign(blankDay(p), (S.days && S.days[i]) || {}));
 
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); return true; }catch(e){ return false; } }
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dis = () => S.lock ? 'disabled' : '';
+const svg = p => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
 }
 function tag(k){
-  return `<span class="tag" style="--c:${SUBJECTS[k].c}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SUBJECTS[k].icon}</svg>${SUBJECTS[k].name}</span>`;
+  return `<span class="tag" style="--c:${SUBJECTS[k].c}">${svg(SUBJECTS[k].icon)}${SUBJECTS[k].name}</span>`;
+}
+function g9tag(i){
+  const s = G9_INFO[G9_PLAN[i]];
+  return `<span class="tag" style="--c:${s.c}">${svg(s.icon)}Grade 9 · ${s.name}</span>`;
+}
+function g9Count(){
+  return S.days.slice(0,6).filter(d=>d.g9.done).length;
 }
 function daysLeft(){
   if(!S.exam) return 'Pick a date';
@@ -179,6 +201,7 @@ function settingsCards(){
   </div>
   <div class="card">
     <h3>Weekly goals</h3>
+    <div class="muted">Grade 9 sessions: ${g9Count()} / 6</div>
     ${KEYS.map(k=>`
       <div class="weekly-row">
         <button class="check ${S.weeklyDone[k]?'done':''}" style="--c:${SUBJECTS[k].c}" data-weekly="${k}" ${dis()}>${S.weeklyDone[k]?'✓':''}</button>
@@ -196,8 +219,29 @@ function settingsCards(){
   </div>`;
 }
 
+function sessionCard(i, k){
+  const e = S.days[i][k];
+  const isG9 = k === 'g9';
+  const color = isG9 ? G9_INFO[G9_PLAN[i]].c : SUBJECTS[k].c;
+  return `
+  <div class="subj ${isG9?'g9':''}" style="--c:${color}">
+    <button class="check ${e.done?'done':''}" data-done="${k}" data-di="${i}" ${dis()}>${e.done?'✓':''}</button>
+    ${isG9 ? g9tag(i) : tag(k)}
+    <button class="star ${e.star?'on':''}" data-star="${k}" data-di="${i}" ${dis()}>★</button>
+    <div class="row">
+      <span class="label">Minutes</span>
+      <input type="number" data-d="${k}" data-di="${i}" data-f="min" value="${esc(e.min)}" placeholder="0" ${dis()}>
+    </div>
+    <div class="row">
+      <span class="label">${isG9 ? 'Read + practise' : 'Unit / topic'}</span>
+      <input data-d="${k}" data-di="${i}" data-f="topic" placeholder="${isG9 ? 'Unit / topic' : 'Unit / topic'}" value="${esc(e.topic)}" ${dis()}>
+    </div>
+  </div>`;
+}
+
 function dayBlock(i){
-  const d = S.days[i], ks = Object.keys(d);
+  const d = S.days[i];
+  const ks = ['g9', ...Object.keys(d).filter(k=>k!=='g9')];
   const n = ks.filter(k=>d[k].done).length;
   const pct = ks.length ? (n/ks.length)*100 : 0;
   return `
@@ -207,23 +251,7 @@ function dayBlock(i){
       <p class="muted">${fmt(addDays(S.start,i))} · Day ${i+1} of 7 · ${n}/${ks.length} done</p>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>
-    ${ks.map(k=>{
-      const e = d[k];
-      return `
-      <div class="subj" style="--c:${SUBJECTS[k].c}">
-        <button class="check ${e.done?'done':''}" data-done="${k}" data-di="${i}" ${dis()}>${e.done?'✓':''}</button>
-        ${tag(k)}
-        <button class="star ${e.star?'on':''}" data-star="${k}" data-di="${i}" ${dis()}>★</button>
-        <div class="row">
-          <span class="label">Minutes</span>
-          <input type="number" data-d="${k}" data-di="${i}" data-f="min" value="${esc(e.min)}" placeholder="0" ${dis()}>
-        </div>
-        <div class="row">
-          <span class="label">Unit / topic</span>
-          <input data-d="${k}" data-di="${i}" data-f="topic" placeholder="Unit / topic" value="${esc(e.topic)}" ${dis()}>
-        </div>
-      </div>`;
-    }).join('')}
+    ${ks.map(k=>sessionCard(i,k)).join('')}
   </section>`;
 }
 
@@ -274,6 +302,7 @@ $('#importFile').onchange = e=>{
       const data = JSON.parse(r.result);
       S = Object.assign(freshState(), data);
       S.start = mondayOf(S.start);
+      S.days = PAIRS.map((p,i)=>Object.assign(blankDay(p), (S.days && S.days[i]) || {}));
       render(); toast('Backup restored');
     }catch(err){ toast('Invalid backup file'); }
   };
@@ -361,4 +390,4 @@ if ('serviceWorker' in navigator) {
 render();
 </script>
 </body>
-</html>
+  </html>
